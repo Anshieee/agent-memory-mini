@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Make the TUI delete confirmation explicit: only lowercase `y` deletes the selected note; any other key cancels without changing the store.
+
 ### Added
 
 - Load memory automatically in Claude Code with session hooks: `agent-memory hooks install` prints the JSON snippet to paste into `.claude/settings.json`, `hooks session-start` prints the session's most relevant notes (same ranking as `recall`, exit 0 on an empty store), and `hooks session-end` prints a handoff brief in the same format as `export --format handoff` (#150).
