@@ -16,6 +16,7 @@ Usage:
   python -m agent_memory conflicts login.rate_limit
   python -m agent_memory completion bash > ~/.bash_completion.d/agent-memory
   python -m agent_memory compact --before 2026-01-01
+  python -m agent_memory consolidate --session auth-rework
   python -m agent_memory retention --older-than 180d --dry-run
   python -m agent_memory retention --older-than 180d --archive
   python -m agent_memory mcp
@@ -53,6 +54,7 @@ from pathlib import Path
 
 from . import __version__
 from . import compact as compact_mod
+from . import consolidate as consolidate_mod
 from . import crypto as crypto_mod
 from . import gitsync as gitsync_mod
 from . import handoff as handoff_mod
@@ -1352,6 +1354,81 @@ def cmd_compact(args) -> int:
     return 0
 
 
+def cmd_consolidate(args) -> int:
+    session = args.session or ""
+    if not session.strip():
+        print("error: consolidate requires a non-empty --session name", file=sys.stderr)
+        return 2
+    store_path = _store_path(args)
+    passphrase = _passphrase_for(store_path)
+    records = store_mod.load_all(store_path, passphrase=passphrase)
+    plans = consolidate_mod.plan_consolidation(records, session)
+    if not plans:
+        if any(r.get("session") == session for r in records):
+            print(
+                f"error: session {session!r} has no notes left to consolidate "
+                "(only consolidated notes)",
+                file=sys.stderr,
+            )
+        else:
+            print(
+                f"error: no notes in session {session!r} to consolidate (missing or empty session)",
+                file=sys.stderr,
+            )
+        return 2
+    notes = []
+    for plan in plans:
+        existing = consolidate_mod.existing_consolidated(records, session, plan)
+        if existing is not None:
+            record, reused = existing, True
+        else:
+            record = store_mod.append(
+                store_path,
+                plan["text"],
+                tags=plan["tags"],
+                session=session,
+                policy_key=plan["policy_key"],
+                scope=plan["scope"],
+                effective_from=plan["effective_from"],
+                valid_until=plan["valid_until"],
+                supersedes=plan["supersedes"],
+                passphrase=passphrase,
+                extra={"consolidated_from": plan["source_ids"]},
+            )
+            reused = False
+        notes.append(
+            {
+                "id": record["id"],
+                "policy_key": record.get("policy_key"),
+                "scope": record.get("scope"),
+                "effective_from": record.get("effective_from"),
+                "source_ids": plan["source_ids"],
+                "reused": reused,
+            }
+        )
+    source_ids = [source_id for plan in plans for source_id in plan["source_ids"]]
+    deleted_count = 0
+    if args.delete_originals:
+        source_id_set = set(source_ids)
+        current = store_mod.load_all(store_path, passphrase=passphrase)
+        keep = [r for r in current if str(r.get("id", "")) not in source_id_set]
+        deleted_count = len(current) - len(keep)
+        if deleted_count:
+            store_mod.write_all(store_path, keep, passphrase=passphrase)
+    _maybe_commit_store(store_path, f"consolidate session {session!r}")
+    _print_json(
+        {
+            "session": session,
+            "consolidated_ids": [note["id"] for note in notes],
+            "source_ids": source_ids,
+            "deleted_originals": bool(args.delete_originals),
+            "deleted_count": deleted_count,
+            "notes": notes,
+        }
+    )
+    return 0
+
+
 def cmd_retention(args) -> int:
     days = store_mod.parse_older_than(args.older_than)
     if days is None or days < 1:
@@ -2033,6 +2110,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="Remove the originals from the store after archiving them (default: keep them).",
     )
     p.set_defaults(func=cmd_compact)
+
+    p = sub.add_parser(
+        "consolidate",
+        help="Consolidate one session's notes into decision note(s).",
+    )
+    p.add_argument(
+        "--session",
+        required=True,
+        help="Session whose notes are consolidated into decision note(s).",
+    )
+    p.add_argument(
+        "--delete-originals",
+        action="store_true",
+        help="Remove the original notes after consolidating (default: keep them).",
+    )
+    p.set_defaults(func=cmd_consolidate)
 
     p = sub.add_parser(
         "retention", help="Archive or delete notes older than a cutoff age (a repeatable policy)."
