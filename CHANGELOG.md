@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Expire old notes by age with `agent-memory retention --older-than 180d`: `--dry-run` prints how many notes would expire and changes nothing, `--archive` moves them to the archive file next to the store (the same file and format as `compact`) and removes them from the store, and `--delete` removes them only with `--yes` (without it, the count is previewed). A decision note whose `valid_until` is still in the future is never expired. `--archive` refuses on an encrypted store, because the archive file is plain JSONL (#155).
 - Restore the store from a backup file with `agent-memory restore <backup-file>`: the backup is validated first and a corrupt file is refused, confirmation is required unless `--yes` is passed, and the current store is backed up before it is replaced so the restore can itself be undone (#156).
 - Prune empty or stale sessions with `agent-memory sessions prune --older-than 30d` or `--empty`: `--dry-run` (or omitting `--yes`) only lists what would be deleted, `--yes` deletes it, and the session named in the config file is never pruned (#158).
 - Rotate the store passphrase with `agent-memory encrypt --change-passphrase`: it prompts for the current passphrase, then the new one twice, and re-encrypts the store in place. A wrong current passphrase exits with code 2 and leaves the store untouched. For non-interactive use, set `AGENT_MEMORY_PASSPHRASE` to the current passphrase and `AGENT_MEMORY_NEW_PASSPHRASE` to the new one (#177).
