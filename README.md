@@ -120,10 +120,12 @@ python -m agent_memory sessions prune --older-than 30d --yes
 # touches a session that still has notes
 python -m agent_memory sessions prune --empty --dry-run
 
-# Count notes, or only recent ones in one session or tag
+# Count notes, or filter by session, tag (case-insensitive), and/or recent days
 python -m agent_memory count
-python -m agent_memory count --days 7
-python -m agent_memory count --session auth --tag bug
+python -m agent_memory count --session auth-refactor
+python -m agent_memory count --tag bug
+python -m agent_memory count --tag bug --days 7
+python -m agent_memory count --session auth-refactor --tag bug --days 7
 
 # Recall within one session or tag only
 python -m agent_memory recall "login" --session auth
