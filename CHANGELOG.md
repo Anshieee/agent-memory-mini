@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
 ### Fixed
 
 - Make the TUI delete confirmation explicit: only lowercase `y` deletes the selected note; any other key cancels without changing the store.
@@ -135,7 +137,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Validate that `recall --limit` and `list --limit` are positive integers (#21).
 - Run the test suite in CI on Python 3.10, 3.11, and 3.12 (#22).
 
-[Unreleased]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.5.0...main
+[Unreleased]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.6.0...main
+[0.6.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Xylos-Labs/agent-memory-mini/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Xylos-Labs/agent-memory-mini/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Xylos-Labs/agent-memory-mini/releases/tag/v0.3.0
