@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Save note text from a UTF-8 file with `agent-memory remember --from-file FILE`, with `--tags`, `--session` and the decision flags working as usual; giving both a text argument and `--from-file`, a missing file, or an empty file fails with a clear error and exit code 2 (#213).
 - Remove a saved `store` or `session` setting with `agent-memory config unset <key>`: the key is removed from every config file that sets it, unsetting a key that is not set exits 0 and changes nothing, and an unknown key fails with exit code 2 (#215).
 - Print the active workspace and its store with `agent-memory workspace current`, or as single-line JSON with `--json`; with no workspace configured as current it says so and exits 0 (#216).
 - Write a store backup to a chosen path with `agent-memory backup --out FILE`, creating parent directories and refusing to overwrite an existing file unless `--force` is passed (#217).
