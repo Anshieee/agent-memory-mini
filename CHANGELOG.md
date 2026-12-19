@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Add `agent-memory completion fish` to complete subcommands, flags and file paths in Fish (#211).
 - Support `--session` and `--tag` filters (case-insensitive) on `agent-memory count` and combine them with `--days` (#180).
 - Import `.csv` notes by column name, with `--dry-run` counts and line numbers for skipped rows (#225).
+- Repair safe store problems with `agent-memory doctor --fix`: a missing trailing newline, duplicate ids (the first keeps its id, the rest are reassigned), and unparseable timestamps (replaced with a fallback from file order), backing up the store first; problems it cannot fix safely are reported, not changed (#159).
 
 ## [0.6.0] - 2026-12-13
 
