@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Expose `search`, `count` and `tags` as MCP tools from `agent-memory mcp`, mirroring the CLI: `search` uses the CLI ranking with `session`, `tag`, `limit`, `days`, `after` and `before` arguments, `count` supports `session`, `tag` and `days` filters and returns `{"count": N}`, and `tags` returns tag counts with optional `session` and `sort` (`count` or `name`) arguments; invalid arguments return an MCP tool error (#222).
 - Rename a tag on every note with `agent-memory tags rename <old> <new>` for bulk tag cleanup: the changed count is printed, renaming into an existing tag merges and deduplicates, `--dry-run` previews without changes, and a missing tag prints a clear message and exits with code 0 (#220).
 - Check a git-backed store without syncing with `agent-memory sync --status`: it reports the branch, ahead/behind counts versus the last fetched `origin` branch, and whether the working tree is clean, without fetching, pulling, pushing, or committing; add `--json` for single-line JSON (#223).
 - Structure recurring notes with `agent-memory remember --template decision|bug|meeting`: the template puts the text on its first line, adds headings to fill in later, and applies its default tag unless `--tags` overrides it. `remember --template list` shows the templates and saves nothing, and an unknown template name fails with exit code 2 listing the valid names (#221).
