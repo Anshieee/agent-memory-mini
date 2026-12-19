@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Check a git-backed store without syncing with `agent-memory sync --status`: it reports the branch, ahead/behind counts versus the last fetched `origin` branch, and whether the working tree is clean, without fetching, pulling, pushing, or committing; add `--json` for single-line JSON (#223).
 - Structure recurring notes with `agent-memory remember --template decision|bug|meeting`: the template puts the text on its first line, adds headings to fill in later, and applies its default tag unless `--tags` overrides it. `remember --template list` shows the templates and saves nothing, and an unknown template name fails with exit code 2 listing the valid names (#221).
 - Warn in `agent-memory doctor` on future-dated notes (with their ids and timestamps) and on notes with empty or whitespace-only text (with their ids); warnings alone keep the exit code at 0, corrupt lines still exit non-zero, and `doctor --fix` leaves warned notes unchanged (#218).
 - Show store insights with `agent-memory stats`: total notes, sessions, tags, decision notes, oldest and newest note dates, and store file size, plus counts by session, tag and UTC day. `--days N` limits the counts to the last N days and shows notes per day in that window, `--json` prints the same data as single-line JSON, and an empty store prints zeros and exits 0 (#219).
