@@ -4126,6 +4126,37 @@ def test_resolve_explain_insufficient_evidence(tmp_path, notes, skipped):
     ]
 
 
+def test_cli_sessions_rename_moves_every_note_and_reports_the_count(tmp_path):
+    _run(tmp_path, "remember", "a", "--session", "work")
+    _run(tmp_path, "remember", "b", "--session", "work")
+    _run(tmp_path, "remember", "c", "--session", "home")
+    result = _run(tmp_path, "sessions", "rename", "work", "office")
+    assert result.returncode == 0, result.stderr
+    assert "Renamed session 'work' to 'office' on 2 notes." in result.stdout
+    rows = json.loads(_run(tmp_path, "export", "--format", "json").stdout)
+    assert [(r["text"], r["session"]) for r in rows] == [
+        ("a", "office"),
+        ("b", "office"),
+        ("c", "home"),
+    ]
+
+
+def test_cli_sessions_rename_dry_run_and_missing_session(tmp_path):
+    _run(tmp_path, "remember", "a", "--session", "work")
+    preview = _run(tmp_path, "sessions", "rename", "work", "office", "--dry-run")
+    assert preview.returncode == 0, preview.stderr
+    assert "Would rename session 'work' to 'office' on 1 note." in preview.stdout
+    rows = json.loads(_run(tmp_path, "export", "--format", "json").stdout)
+    assert rows[0]["session"] == "work"
+    missing = _run(tmp_path, "sessions", "rename", "nope", "x")
+    assert missing.returncode == 0
+    assert "No notes in session 'nope'; nothing renamed." in missing.stdout
+    same = _run(tmp_path, "sessions", "rename", "work", "work")
+    assert same.returncode == 0
+    blank = _run(tmp_path, "sessions", "rename", " ", "x")
+    assert blank.returncode == 2
+
+
 def test_cli_list_tags_any_matches_at_least_one_tag(tmp_path):
     _run(tmp_path, "remember", "fixed login bug", "--tags", "bug,auth")
     _run(tmp_path, "remember", "login page copy", "--tags", "copy,auth")
