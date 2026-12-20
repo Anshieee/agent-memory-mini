@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Rank recall by meaning with `agent-memory recall --semantic "query"`: TF-IDF cosine similarity over stemmed note terms (deploying, deployment and deployed all match), computed locally from the filtered store with no embeddings and no model download, so a note covering every query concept outranks one repeating a single keyword; it combines with `--session`, `--tag`, `--days`, `--limit`, `--sort` and the output formats, an empty query lists newest first, and default keyword recall is unchanged.
 - Public Python API: `from agent_memory import Memory` embeds the store in other tools without shelling out, with `remember`, `recall`, `search`, `list`, `count` and `resolve` over the same store resolution rules as the CLI and no new dependencies.
 
 - Rotate timestamped backups with `agent-memory backup --keep N`: after writing a backup only the newest N stay, older ones are deleted and listed, and `--keep 0` or a negative value fails with exit code 2 and writes nothing (#256).
