@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-20
+
 ### Added
 
 - Filter the TUI note list by tag: press `t`, type a tag (the prompt lists the tags in the store), and Enter to show only notes with that tag; the header shows the active filter, empty Enter or Esc clears it, and it combines with search (#224).
@@ -157,7 +159,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Validate that `recall --limit` and `list --limit` are positive integers (#21).
 - Run the test suite in CI on Python 3.10, 3.11, and 3.12 (#22).
 
-[Unreleased]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.6.0...main
+[Unreleased]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.7.0...main
+[0.7.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Xylos-Labs/agent-memory-mini/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Xylos-Labs/agent-memory-mini/releases/tag/v0.4.0
