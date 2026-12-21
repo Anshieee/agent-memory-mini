@@ -30,6 +30,7 @@ dev = [
 
 [project.scripts]
 agent-memory = "agent_memory.__main__:main"
+agent-memory-mini = "agent_memory.__main__:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "agent_memory.__version__" }

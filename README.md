@@ -1,5 +1,7 @@
 # agent-memory-mini
 
+<!-- mcp-name: io.github.Xylos-Labs/agent-memory-mini -->
+
 [![CI](https://github.com/Xylos-Labs/agent-memory-mini/actions/workflows/ci.yml/badge.svg)](https://github.com/Xylos-Labs/agent-memory-mini/actions/workflows/ci.yml)
 [![GitHub stars](https://img.shields.io/github/stars/Xylos-Labs/agent-memory-mini?style=flat)](https://github.com/Xylos-Labs/agent-memory-mini/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/Xylos-Labs/agent-memory-mini?style=flat)](https://github.com/Xylos-Labs/agent-memory-mini/network/members)
@@ -8,7 +10,7 @@
 
 Tiny file-based session memory for coding agents: remember, recall, list, summarise. No server, no API key, no GPU, no embeddings.
 
-Built by [Xylos Labs](https://github.com/Xylos-Labs) as an open-source, reproducible project. The store is one JSONL file, one record per line, so you can read it, grep it, and back it up like any other file.
+Created by Umesh Tharuka Malaviarachchi at [Xylos Labs](https://github.com/Xylos-Labs) as an open-source, reproducible project. The store is one JSONL file, one record per line, so you can read it, grep it, and back it up like any other file.
 
 ![agent-memory-mini terminal demo](docs/demo.gif)
 

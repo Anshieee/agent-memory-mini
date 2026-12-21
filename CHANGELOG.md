@@ -6,11 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-21
+
 ### Added
 
 - Memory graph v1: link notes with `remember --link <note-id>` (repeatable, stored as a `links` list), walk neighbours with `agent-memory graph <note-id> [--depth N]`, and expand recall with `recall --graph`, which appends graph neighbours marked `_graph_via`/`_graph_weight` ranked by a decayed score below the matches. Edges also come from shared tags computed at query time, weighted down as a tag gets common and ignored past half the store. Python API: `Memory.remember(links=[...])`, `Memory.graph(note_id)` and `Memory.recall(graph=True)`. Old notes without links work unchanged; no new dependencies.
 - `recall --format jsonl` prints one JSON object per match and writes the same lines to `--out`. No matches produce an empty stream (#293).
 - Self-hosted Docker deployment: a `Dockerfile` (python slim, non-root user, `/data` volume for the store, `/health` healthcheck, `agent-memory serve` on port 8765 with the token from `AGENT_MEMORY_TOKEN`) and a `docker-compose.yml` binding the port to `127.0.0.1` on the host, plus a README section with the security warning to set a real token and use a TLS reverse proxy before any public exposure.
+
+- MCP registry listing support: `server.json` for the official MCP registry, an `agent-memory-mini` console-script alias so `uvx agent-memory-mini mcp` works, and a publish workflow using GitHub OIDC.
 
 ### Changed
 
@@ -195,7 +199,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Validate that `recall --limit` and `list --limit` are positive integers (#21).
 - Run the test suite in CI on Python 3.10, 3.11, and 3.12 (#22).
 
-[Unreleased]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.8.0...main
+[Unreleased]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.9.0...main
+[0.9.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.5.0...v0.6.0
