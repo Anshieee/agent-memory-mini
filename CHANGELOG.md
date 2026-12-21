@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-21
+
 ### Added
 
 - Import a Markdown export back with `agent-memory import notes.md --format markdown`: text, tags and session are preserved, `.md` is auto-detected, malformed sections are reported by line number and skipped (#253).
@@ -182,7 +184,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Validate that `recall --limit` and `list --limit` are positive integers (#21).
 - Run the test suite in CI on Python 3.10, 3.11, and 3.12 (#22).
 
-[Unreleased]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.7.0...main
+[Unreleased]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.8.0...main
+[0.8.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Xylos-Labs/agent-memory-mini/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Xylos-Labs/agent-memory-mini/releases/tag/v0.5.0
