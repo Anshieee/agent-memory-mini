@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Import a Markdown export back with `agent-memory import notes.md --format markdown`: text, tags and session are preserved, `.md` is auto-detected, malformed sections are reported by line number and skipped (#253).
 - Runnable LangChain memory adapter example under `examples/langchain/` wrapping `agent_memory.Memory` with `load_memory_variables` / `save_context`, a short README, and offline fake-chain tests requiring no API key and adding no core dependency (#274).
 - Expire a note after a relative span with `agent-memory remember "text" --expires 7d` (also `12h`, `30d`, `2w`): the computed `valid_until` is stored for plain notes and decision notes alike, so `resolve` and retention honour it exactly as with `--valid-until`; an invalid span (`7`, `d7`, `0d`, `-3d`) or combining `--expires` with `--valid-until` fails with exit code 2 (#250).
 - Generate PowerShell 7 completions for subcommands, flags and file paths with `agent-memory completion powershell` (#263).
