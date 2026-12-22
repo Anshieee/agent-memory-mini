@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Import Notion database exports with `import --format notion-csv`, including tags, sessions and dry-run previews (#298).
+
 - Rename a workspace with `agent-memory workspace rename <old> <new>`: the store path is kept, renaming the current workspace updates the current pointer, and an unknown old name or an already-used new name (including the implicit `default`) fails with exit code 2 and changes nothing (#259).
 - Edit a note in place in the TUI: pressing `e` on the selected note opens its text prefilled, Enter saves through the same store write path as CLI `edit` (id, timestamp, tags and session kept), Esc cancels with no change, and empty text is refused with a visible message; it works on the searched/tag-filtered list and keeps the selection on the edited note (#261).
 
