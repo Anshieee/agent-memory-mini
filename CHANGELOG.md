@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Edit a note in place in the TUI: pressing `e` on the selected note opens its text prefilled, Enter saves through the same store write path as CLI `edit` (id, timestamp, tags and session kept), Esc cancels with no change, and empty text is refused with a visible message; it works on the searched/tag-filtered list and keeps the selection on the edited note (#261).
+
 - Check a backup's integrity without restoring it with `agent-memory backup --verify` (the newest timestamped backup beside the store, or a chosen file with `--out FILE`): prints the note count and exits 0 when valid, exits 2 for a missing or corrupt archive, and never modifies the store or the backup (#300).
 ### Changed
 
