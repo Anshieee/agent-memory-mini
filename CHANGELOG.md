@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Add `doctor --store-size` to show the selected store path and its size on disk.
+
 ### Changed
 
 - README benchmark chart added (`docs/benchmark-chart.png`) with Zep Graphiti and Letta rows in the table.
