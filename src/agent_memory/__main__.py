@@ -1209,6 +1209,24 @@ def cmd_stats(args) -> int:
     result = summary_mod.store_stats(
         records, days=args.days, store_size_bytes=store_size, top=args.top
     )
+    if getattr(args, "by_tag", False):
+        untagged = summary_mod.count_untagged(records, days=args.days)
+        if args.json:
+            breakdown = {"by_tag": result["by_tag"], "untagged": untagged}
+            if "other" in result:
+                breakdown["other"] = result["other"]["by_tag"]
+            _print_json(breakdown, single_line=True)
+            return 0
+        if not result["by_tag"] and not untagged:
+            print("No tags found.")
+            return 0
+        for tag, count in result["by_tag"].items():
+            print(f"{tag}: {count}")
+        if "other" in result and result["other"]["by_tag"]:
+            print(f"other: {result['other']['by_tag']}")
+        if untagged:
+            print(f"(untagged): {untagged}")
+        return 0
     _print_json(result, single_line=args.json)
     return 0
 
@@ -3671,6 +3689,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Show the N largest sessions and tags and sum omitted counts under 'other'.",
     )
     p.add_argument("--json", action="store_true", help="Print the JSON result on one line.")
+    p.add_argument(
+        "--by-tag",
+        action="store_true",
+        help="List each tag with its note count (count descending, then tag), "
+        "plus an (untagged) line when notes have no tags. "
+        "Combines with --days, --top and --json.",
+    )
     p.set_defaults(func=cmd_stats)
 
     p = sub.add_parser("sessions", help="List sessions and their note counts.")
