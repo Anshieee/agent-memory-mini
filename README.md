@@ -850,10 +850,13 @@ Inspect the effective settings and update the config file from the CLI:
 
 ```bash
 python -m agent_memory config show
+python -m agent_memory config show --json
 python -m agent_memory config set session work
 python -m agent_memory config set store ~/.local/share/agent-memory/memory.jsonl
 python -m agent_memory config unset session
 ```
+
+`config show --json` prints one object with `store` and `session` entries. Each has a `value` and a `source`. For example, `python -m agent_memory config show --json | jq -r .store.value` prints the effective store path.
 
 `config set` expects a non-empty file path for `store` or a non-empty name for `session`. It reports which config file it updates. A missing store directory triggers a warning on stderr, but the command still saves the path and exits 0. It checks relative paths from the current working directory and expands `~` for the check only.
 

@@ -301,6 +301,33 @@ def test_cli_config_show_reports_sources(tmp_path):
     assert flag_res.stdout.splitlines()[0] == f"store: {Path('flag/memory.jsonl')} (from flag)"
 
 
+def test_cli_config_show_json_reports_defaults(tmp_path):
+    result = _run_cfg(tmp_path, "config", "show", "--json")
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {
+        "store": {"value": str(Path(".agent-memory") / "memory.jsonl"), "source": "default"},
+        "session": {"value": "default", "source": "default"},
+    }
+
+
+def test_cli_config_show_json_only_reports_effective_settings(tmp_path):
+    _write_local_config(tmp_path, {"store": "local.jsonl", "session": "work", "token": "private"})
+    result = _run_cfg(
+        tmp_path,
+        "config",
+        "show",
+        "--json",
+        "--session",
+        "review",
+        extra_env={"AGENT_MEMORY_STORE": "env/memory.jsonl"},
+    )
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {
+        "store": {"value": str(Path("env/memory.jsonl")), "source": "from env var"},
+        "session": {"value": "review", "source": "from flag"},
+    }
+
+
 def test_cli_config_set_writes_global_or_local_and_rejects_unknown_key(tmp_path):
     res = _run_cfg(tmp_path, "config", "set", "session", "work")
     assert res.returncode == 0, res.stderr
