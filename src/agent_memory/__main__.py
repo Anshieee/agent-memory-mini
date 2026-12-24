@@ -54,6 +54,7 @@ import argparse
 import contextlib
 import csv
 import getpass
+import html
 import io
 import json
 import os
@@ -1133,10 +1134,6 @@ def cmd_list(args) -> int:
         records = summary_mod.recent_records(records, args.days)
     records = summary_mod.filter_by_date(records, after, before)
     if getattr(args, "sort", None) == "title":
-        # Alphabetical browsing: sort every match by title first, then page
-        # through that order with --offset/--limit. The sort is stable, so
-        # notes with equal titles keep their store order, also with
-        # --reverse (sorted(reverse=True) keeps equal keys in place).
         ordered = sorted(records, key=_note_title_key, reverse=args.reverse)
         selected = ordered[args.offset : args.offset + args.limit]
         _print_json(selected, single_line=args.json)
@@ -1150,12 +1147,6 @@ def cmd_list(args) -> int:
 
 
 def _note_title_key(record) -> str:
-    """Sort key for `list --sort title`: the note title, case-insensitive.
-
-    Notes have no separate title field in the store schema, so the title is
-    an explicit ``title`` value when a record carries one, otherwise the
-    first non-empty line of the note text.
-    """
     title = record.get("title")
     if isinstance(title, str) and title.strip():
         return title.strip().casefold()
@@ -1454,7 +1445,51 @@ def _export_column_value(record, column: str) -> str:
     return record.get(column, "")
 
 
+def _render_export_html(records) -> str:
+    """Standalone HTML page for `export --format html`; all note data escaped."""
+    esc = lambda value: html.escape(str(value), quote=True)  # noqa: E731
+    lines = [
+        "<!DOCTYPE html>",
+        '<html lang="en">',
+        "<head>",
+        '<meta charset="utf-8">',
+        "<title>agent-memory export</title>",
+        "<style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;"
+        "padding:0 1rem;line-height:1.5}article{border-top:1px solid #ccc;padding:1rem 0}"
+        ".meta{color:#555;font-size:.9em}.text{white-space:pre-wrap}</style>",
+        "</head>",
+        "<body>",
+        "<h1>agent-memory export</h1>",
+    ]
+    if not records:
+        lines.append("<p>No notes to export.</p>")
+    for record in records:
+        title = record.get("title") or f"Note {record.get('id', '')}".strip()
+        tags = [t for t in record.get("tags", []) if isinstance(t, str) and t.strip()]
+        lines.append("<article>")
+        lines.append(f"<h2>{esc(title)}</h2>")
+        meta = []
+        if record.get("timestamp"):
+            meta.append(f"<time>{esc(record['timestamp'])}</time>")
+        if record.get("session"):
+            meta.append(f"Session: {esc(record['session'])}")
+        if record.get("id"):
+            meta.append(f"ID: {esc(record['id'])}")
+        if meta:
+            lines.append(f'<p class="meta">{" | ".join(meta)}</p>')
+        if tags:
+            items = "".join(f"<li>{esc(tag)}</li>" for tag in tags)
+            lines.append(f'<ul class="tags">{items}</ul>')
+        lines.append(f'<div class="text">{esc(record.get("text", ""))}</div>')
+        lines.append("</article>")
+    lines.extend(["</body>", "</html>"])
+    return "\n".join(lines) + "\n"
+
+
 def _export_records(args, records, out, columns) -> int:
+    if args.format == "html":
+        out.write(_render_export_html(records))
+        return 0
     if args.format == "handoff":
         out.write(handoff_mod.render_handoff(records, days=args.days if args.days else 7))
         return 0
@@ -2610,12 +2645,6 @@ def cmd_backups(args) -> int:
 
 
 def _list_backups(store_path: Path) -> int:
-    """List the timestamped backups beside the store, newest first.
-
-    Shared by `backups` and `backup --list`. Read-only: listing never
-    creates, modifies or deletes a backup, and an empty listing is a
-    clear message with exit code 0, not an error.
-    """
     found = False
     for path in store_mod.list_backups(store_path):
         try:
@@ -3713,10 +3742,10 @@ def build_parser() -> argparse.ArgumentParser:
     tp.set_defaults(func=cmd_tags_rename)
 
     p = sub.add_parser(
-        "export", help="Export notes as CSV, JSONL, JSON, Markdown or a handoff brief."
+        "export", help="Export notes as CSV, JSONL, JSON, Markdown, HTML or a handoff brief."
     )
     p.add_argument(
-        "--format", choices=("csv", "jsonl", "json", "markdown", "handoff"), default="csv"
+        "--format", choices=("csv", "jsonl", "json", "markdown", "html", "handoff"), default="csv"
     )
     p.add_argument(
         "--columns",
