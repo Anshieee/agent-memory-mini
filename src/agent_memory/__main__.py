@@ -2624,11 +2624,17 @@ def cmd_workspace_list(args) -> int:
     names = sorted(config["workspaces"])
     if workspaces_mod.DEFAULT_WORKSPACE not in names:
         names = [workspaces_mod.DEFAULT_WORKSPACE, *names]
+    rows = []
     for name in names:
         entry = config["workspaces"].get(name)
         store = entry["store"] if entry else str(DEFAULT_STORE)
-        marker = "*" if name == current else " "
-        print(f"{marker} {name} ({store})")
+        if args.json:
+            rows.append({"workspace": name, "store": store, "current": name == current})
+        else:
+            marker = "*" if name == current else " "
+            print(f"{marker} {name} ({store})")
+    if args.json:
+        _print_json(rows, single_line=True)
     return 0
 
 
@@ -4232,6 +4238,11 @@ def build_parser() -> argparse.ArgumentParser:
     wp.set_defaults(func=cmd_workspace_use)
 
     wp = ws.add_parser("list", help="List workspaces, marking the current one with *.")
+    wp.add_argument(
+        "--json",
+        action="store_true",
+        help="Print workspace names, stores and current status as JSON.",
+    )
     wp.set_defaults(func=cmd_workspace_list)
 
     wp = ws.add_parser("current", help="Print the current workspace and its store path.")

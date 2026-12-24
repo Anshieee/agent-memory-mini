@@ -166,6 +166,39 @@ def test_cli_workspace_list_empty_shows_default_marked(tmp_path):
     assert result.stdout == f"* default ({default_store})\n"
 
 
+def test_cli_workspace_list_json_includes_implicit_default(tmp_path):
+    result = _run_ws(tmp_path, "workspace", "list", "--json")
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == [
+        {
+            "workspace": "default",
+            "store": str(Path(".agent-memory") / "memory.jsonl"),
+            "current": True,
+        }
+    ]
+
+
+def test_cli_workspace_list_json_reports_current_and_sorted_paths(tmp_path):
+    for name in ("work", "archive"):
+        result = _run_ws(tmp_path, "workspace", "add", name, "--store", str(tmp_path / name))
+        assert result.returncode == 0, result.stderr
+    selected = _run_ws(tmp_path, "workspace", "use", "work")
+    assert selected.returncode == 0, selected.stderr
+
+    result = _run_ws(tmp_path, "workspace", "list", "--json")
+    assert result.returncode == 0, result.stderr
+    assert len(result.stdout.splitlines()) == 1
+    assert json.loads(result.stdout) == [
+        {
+            "workspace": "default",
+            "store": str(Path(".agent-memory") / "memory.jsonl"),
+            "current": False,
+        },
+        {"workspace": "archive", "store": str(tmp_path / "archive"), "current": False},
+        {"workspace": "work", "store": str(tmp_path / "work"), "current": True},
+    ]
+
+
 def test_cli_workspace_requires_subcommand(tmp_path):
     result = _run_ws(tmp_path, "workspace")
     assert result.returncode == 2
