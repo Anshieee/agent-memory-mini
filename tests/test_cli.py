@@ -2794,6 +2794,27 @@ def test_cli_sessions_empty_store(empty_store_dir):
     assert json.loads(result.stdout) == {}
 
 
+def test_cli_sessions_json_empty(empty_store_dir):
+    result = _run(empty_store_dir, "sessions", "--json")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "{}"
+
+
+def test_cli_sessions_json_preserves_sorted_counts(tmp_path):
+    for note, session in [("one", "work"), ("two", "home"), ("three", "work")]:
+        saved = _run(tmp_path, "remember", note, "--session", session)
+        assert saved.returncode == 0, saved.stderr
+
+    pretty = _run(tmp_path, "sessions", "--sort", "name")
+    compact = _run(tmp_path, "sessions", "--sort", "name", "--json")
+    assert pretty.returncode == 0, pretty.stderr
+    assert compact.returncode == 0, compact.stderr
+    assert len(pretty.stdout.splitlines()) > 1
+    assert len(compact.stdout.splitlines()) == 1
+    assert json.loads(compact.stdout) == json.loads(pretty.stdout)
+    assert list(json.loads(compact.stdout).items()) == [("home", 1), ("work", 2)]
+
+
 def test_cli_sessions_sort_options_and_default(tmp_path):
     for note, session in [
         ("first zeta note", "zeta"),
