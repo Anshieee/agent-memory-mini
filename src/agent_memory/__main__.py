@@ -1406,6 +1406,17 @@ def cmd_export(args) -> int:
     columns = _parse_export_columns(args)
     if columns is None:
         return 2
+    if args.format == "obsidian":
+        if not args.out:
+            print(
+                "error: --format obsidian requires --out DIRECTORY "
+                "(one Markdown file per note is written there)",
+                file=sys.stderr,
+            )
+            return 2
+        if Path(args.out).exists() and not Path(args.out).is_dir():
+            print(f"error: --out {args.out} exists and is not a directory", file=sys.stderr)
+            return 2
     after = before = None
     if args.after:
         after = _parse_date(args.after, "--after")
@@ -1426,6 +1437,8 @@ def cmd_export(args) -> int:
     if args.days is not None:
         records = summary_mod.recent_records(records, args.days)
     records = summary_mod.filter_by_date(records, after, before)
+    if args.format == "obsidian":
+        return _export_obsidian(args, records)
     if args.out:
         with open(args.out, "w", newline="", encoding="utf-8") as out:
             return _export_records(args, records, out, columns)
@@ -1502,6 +1515,58 @@ def _render_export_html(records) -> str:
         lines.append("</article>")
     lines.extend(["</body>", "</html>"])
     return "\n".join(lines) + "\n"
+
+
+def _obsidian_filename(record, used: set) -> str:
+    """Safe, deterministic vault filename: title slug plus note id."""
+    title = str(record.get("title") or "").strip()
+    if not title:
+        title = str(record.get("text", "")).strip().splitlines()[0] if str(
+            record.get("text", "")
+        ).strip() else "note"
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-").lower()[:60].strip("-")
+    note_id = re.sub(r"[^A-Za-z0-9]+", "-", str(record.get("id", ""))).strip("-")
+    stem = "-".join(part for part in (slug or "note", note_id) if part)
+    name = f"{stem}.md"
+    counter = 2
+    while name in used:
+        name = f"{stem}-{counter}.md"
+        counter += 1
+    used.add(name)
+    return name
+
+
+def _render_obsidian_note(record) -> str:
+    """One vault note: YAML frontmatter (tags, session) plus the note text."""
+    quote = lambda value: json.dumps(str(value), ensure_ascii=False)  # noqa: E731
+    title = str(record.get("title") or "").strip()
+    if not title:
+        text = str(record.get("text", "")).strip()
+        title = text.splitlines()[0] if text else f"Note {record.get('id', '')}".strip()
+    tags = [t for t in record.get("tags", []) if isinstance(t, str) and t.strip()]
+    lines = ["---", f"id: {quote(record.get('id', ''))}", f"title: {quote(title)}"]
+    if record.get("timestamp"):
+        lines.append(f"created: {quote(record['timestamp'])}")
+    lines.append(f"session: {quote(record.get('session', 'default'))}")
+    if tags:
+        lines.append("tags:")
+        lines.extend(f"  - {quote(tag)}" for tag in tags)
+    else:
+        lines.append("tags: []")
+    lines.extend(["---", "", str(record.get("text", "")).rstrip(), ""])
+    return "\n".join(lines)
+
+
+def _export_obsidian(args, records) -> int:
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    used: set = set()
+    for record in records:
+        path = out_dir / _obsidian_filename(record, used)
+        path.write_text(_render_obsidian_note(record), encoding="utf-8")
+    noun = "note" if len(records) == 1 else "notes"
+    print(f"Exported {len(records)} {noun} to {out_dir}.")
+    return 0
 
 
 def _export_records(args, records, out, columns) -> int:
@@ -3767,10 +3832,13 @@ def build_parser() -> argparse.ArgumentParser:
     tp.set_defaults(func=cmd_tags_rename)
 
     p = sub.add_parser(
-        "export", help="Export notes as CSV, JSONL, JSON, Markdown, HTML or a handoff brief."
+        "export", help="Export notes as CSV, JSONL, JSON, Markdown, HTML, an Obsidian vault "
+        "directory or a handoff brief."
     )
     p.add_argument(
-        "--format", choices=("csv", "jsonl", "json", "markdown", "html", "handoff"), default="csv"
+        "--format",
+        choices=("csv", "jsonl", "json", "markdown", "html", "obsidian", "handoff"),
+        default="csv",
     )
     p.add_argument(
         "--columns",
