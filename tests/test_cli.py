@@ -3009,6 +3009,33 @@ def test_cli_tags_json_prints_single_line_json(tmp_path):
     )
 
 
+def test_cli_tags_limit_after_filtering_and_sorting(tmp_path):
+    for text, tags, session in [
+        ("one", "zeta,beta", "work"),
+        ("two", "alpha,zeta", "work"),
+        ("three", "aardvark", "home"),
+    ]:
+        saved = _run(tmp_path, "remember", text, "--tags", tags, "--session", session)
+        assert saved.returncode == 0, saved.stderr
+
+    for sort in ([], ["--sort", "name"], ["--sort", "count"]):
+        args = ["tags", "--session", "work", *sort]
+        full = _run(tmp_path, *args)
+        limited = _run(tmp_path, *args, "--limit", "2", "--json")
+        assert full.returncode == 0, full.stderr
+        assert limited.returncode == 0, limited.stderr
+        assert len(limited.stdout.splitlines()) == 1
+        assert list(json.loads(limited.stdout).items()) == list(json.loads(full.stdout).items())[:2]
+
+
+@pytest.mark.parametrize("limit", ["0", "-1", "abc"])
+def test_cli_tags_limit_rejects_invalid_values(tmp_path, limit):
+    result = _run(tmp_path, "tags", "--limit", limit)
+    assert result.returncode == 2
+    assert "--limit" in result.stderr
+    assert "integer" in result.stderr or "invalid int value" in result.stderr
+
+
 def test_cli_tags_session_filter(tmp_path):
     _run(tmp_path, "remember", "fixed login bug", "--tags", "bug,auth", "--session", "work")
     _run(tmp_path, "remember", "login page copy", "--tags", "copy", "--session", "home")

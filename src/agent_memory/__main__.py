@@ -1386,6 +1386,9 @@ def cmd_sessions_prune(args) -> int:
 
 
 def cmd_tags(args) -> int:
+    if args.limit is not None and args.limit < 1:
+        print("error: --limit must be a positive integer", file=sys.stderr)
+        return 2
     records = store_mod.load_all(_store_path(args), passphrase=_passphrase_for(_store_path(args)))
     session = _default_session(args)
     if session:
@@ -1395,6 +1398,8 @@ def cmd_tags(args) -> int:
         counts = dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
     elif args.sort == "name":
         counts = dict(sorted(counts.items(), key=lambda item: item[0]))
+    if args.limit is not None:
+        counts = dict(list(counts.items())[: args.limit])
     _print_json(counts, single_line=args.json)
     return 0
 
@@ -3934,6 +3939,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Order tags by count (highest first) or name.",
     )
     p.add_argument("--json", action="store_true", help="Print the JSON result on one line.")
+    p.add_argument("--limit", type=int, help="Show only the first N tags in the selected order.")
     p.set_defaults(func=cmd_tags)
     tag_sub = p.add_subparsers(dest="tags_command")
     tp = tag_sub.add_parser(
