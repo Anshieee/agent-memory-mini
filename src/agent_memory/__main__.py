@@ -1079,12 +1079,25 @@ def _print_recall_text(text: str, out: str | None = None) -> int:
 
 
 def cmd_graph(args) -> int:
-    if args.depth < 1:
+    if args.json and args.format != "json":
+        print(f"error: --json cannot be combined with --format {args.format}", file=sys.stderr)
+        return 2
+    if args.record_id is None and args.format != "dot":
+        print("error: record_id is required unless using --format dot", file=sys.stderr)
+        return 2
+    if args.record_id is None and args.depth is not None:
+        print("error: --depth requires a record_id", file=sys.stderr)
+        return 2
+    depth = args.depth if args.depth is not None else 1
+    if depth < 1:
         print("error: --depth must be a positive integer", file=sys.stderr)
         return 2
     records = store_mod.load_all(_store_path(args), passphrase=_passphrase_for(_store_path(args)))
     try:
-        found = graph_mod.neighbours(records, args.record_id, depth=args.depth)
+        if args.format == "dot":
+            print(graph_mod.to_dot(records, args.record_id, depth=depth))
+            return 0
+        found = graph_mod.neighbours(records, args.record_id, depth=depth)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -1094,7 +1107,7 @@ def cmd_graph(args) -> int:
     _print_json(
         {
             "note": note,
-            "depth": args.depth,
+            "depth": depth,
             "neighbours": [
                 {
                     "id": item["note"].get("id", ""),
@@ -1753,6 +1766,30 @@ def _markdown_import_rows(contents: str):
         yield start + 1, record, _import_line_error(record)
 
 
+def _txt_import_rows(contents: str):
+    """Parse plain text notes separated by one or more blank lines.
+
+    Each block of consecutive non-blank lines becomes one note, preserving
+    internal newlines. Leading, trailing, and repeated blank lines are skipped.
+    No metadata is fabricated: notes use the default session and empty tags.
+    """
+    lines = contents.splitlines()
+    index = 0
+    total = len(lines)
+    while index < total:
+        if not lines[index].strip():
+            index += 1
+            continue
+        start = index
+        body = []
+        while index < total and lines[index].strip():
+            body.append(lines[index])
+            index += 1
+        text = "\n".join(body).strip()
+        record = {"text": text, "session": "default", "tags": []}
+        yield start + 1, record, _import_line_error(record)
+
+
 def _jsonl_import_rows(contents: str):
     for number, line in enumerate(contents.splitlines(), start=1):
         if not line.strip():
@@ -1808,7 +1845,7 @@ def _csv_records(reader, columns, *, notion: bool = False):
 
 
 def cmd_import(args) -> int:
-    """Import CSV or JSONL notes, or preview counts without unlocking the store."""
+    """Import CSV, JSONL, Markdown or plain text notes, or preview counts."""
     dry_run = bool(getattr(args, "dry_run", False))
     store_path = _store_path(args)
     input_path = Path(args.file)
@@ -1833,6 +1870,8 @@ def cmd_import(args) -> int:
             )
         elif fmt == "markdown":
             rows = _markdown_import_rows(input_path.read_text(encoding="utf-8"))
+        elif fmt == "txt":
+            rows = _txt_import_rows(input_path.read_text(encoding="utf-8-sig"))
         else:
             rows = _jsonl_import_rows(input_path.read_text(encoding="utf-8"))
     except (OSError, ValueError, csv.Error) as exc:
@@ -3751,9 +3790,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.set_defaults(func=cmd_recall)
 
-    p = sub.add_parser("graph", help="Show memory graph neighbours of one note.")
-    p.add_argument("record_id", help="Note id or unique prefix.")
-    p.add_argument("--depth", type=int, default=1, help="Hops to walk from the note (default: 1).")
+    p = sub.add_parser("graph", help="Show neighbours of one note or export the graph as DOT.")
+    p.add_argument(
+        "record_id", nargs="?", help="Note id or unique prefix. Omit for the full DOT graph."
+    )
+    p.add_argument("--depth", type=int, help="Hops to walk from the note (default: 1).")
+    p.add_argument(
+        "--format", choices=("json", "dot"), default="json", help="JSON (default) or Graphviz DOT."
+    )
     p.add_argument("--json", action="store_true", help="Print the JSON result on one line.")
     p.set_defaults(func=cmd_graph)
 
@@ -3989,13 +4033,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--before", default=None, help="Only export notes on or before YYYY-MM-DD.")
     p.set_defaults(func=cmd_export)
 
-    p = sub.add_parser("import", help="Import notes from JSONL, CSV or Markdown.")
-    p.add_argument("file", help="Path to a .csv, .md export or a JSONL file.")
+    p = sub.add_parser("import", help="Import notes from JSONL, CSV, Markdown or plain text.")
+    p.add_argument("file", help="Path to a .csv, .md export, JSONL or plain text file.")
     p.add_argument(
         "--format",
-        choices=("csv", "notion-csv", "jsonl", "markdown"),
+        choices=("csv", "notion-csv", "jsonl", "markdown", "txt"),
         default=None,
-        help="Input format; inferred from the file suffix when omitted.",
+        help="Input format; inferred from the file suffix when omitted "
+        "(txt requires --format txt).",
     )
     p.add_argument(
         "--dry-run",
